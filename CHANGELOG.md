@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 (2025-12-03)
+
+Full Changelog: [v1.0.1...v1.0.2](https://github.com/khulnasoft/khulnasoft-api/compare/v1.0.1...v1.0.2)
+
+### Chores
+
+* configure new SDK language ([8430b8c](https://github.com/khulnasoft/khulnasoft-api/commit/8430b8c99ea5fc7fa0aafb1978d6ed6f9a939a0e))
+* **internal:** configure MCP Server hosting ([7a4d703](https://github.com/khulnasoft/khulnasoft-api/commit/7a4d703ae010d0592be762d3d2c684eee2dfa8ca))
+
 ## 1.0.1 (2025-12-03)
 
 Full Changelog: [v1.0.0...v1.0.1](https://github.com/khulnasoft/khulnasoft-api/compare/v1.0.0...v1.0.1)
