@@ -1,61 +1,74 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-set -eux
+echo "🔐 Configuring npm authentication..."
+if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+  echo "❌ ERROR: NODE_AUTH_TOKEN is not set."
+  exit 1
+fi
 
-npm config set '//registry.npmjs.org/:_authToken' "$NPM_TOKEN"
+# Correct npm auth (CI-safe, no OTP)
+npm config set '//registry.npmjs.org/:_authToken' "$NODE_AUTH_TOKEN"
 
+echo "🏗️ Building package..."
 pnpm build
+
 cd dist
 
-# Get package name and version from package.json
-PACKAGE_NAME="$(jq -r -e '.name' ./package.json)"
-VERSION="$(jq -r -e '.version' ./package.json)"
+echo "📦 Reading package metadata..."
+PACKAGE_NAME=$(jq -r '.name' package.json)
+VERSION=$(jq -r '.version' package.json)
 
-# Get latest version from npm
-#
-# If the package doesn't exist, npm will return:
-# {
-#   "error": {
-#     "code": "E404",
-#     "summary": "Unpublished on 2025-06-05T09:54:53.528Z",
-#     "detail": "'the_package' is not in this registry..."
-#   }
-# }
-NPM_INFO="$(npm view "$PACKAGE_NAME" version --json 2>/dev/null || true)"
+echo "📦 Package: $PACKAGE_NAME"
+echo "🏷️ Version: $VERSION"
 
-# Check if we got an E404 error
-if echo "$NPM_INFO" | jq -e '.error.code == "E404"' > /dev/null 2>&1; then
-  # Package doesn't exist yet, no last version
-  LAST_VERSION=""
-elif echo "$NPM_INFO" | jq -e '.error' > /dev/null 2>&1; then
-  # Report other errors
-  echo "ERROR: npm returned unexpected data:"
-  echo "$NPM_INFO"
+echo "🔎 Fetching last published version…"
+NPM_INFO_RAW=$(npm view "$PACKAGE_NAME" version --json 2>/dev/null || true)
+
+LAST_VERSION=""
+
+if echo "$NPM_INFO_RAW" | jq -e '.error.code == "E404"' >/dev/null 2>&1; then
+  echo "ℹ️ Package not published yet."
+elif echo "$NPM_INFO_RAW" | jq -e '.error' >/dev/null 2>&1; then
+  echo "❌ Unexpected npm error response:"
+  echo "$NPM_INFO_RAW"
   exit 1
 else
-  # Success - get the version
-  LAST_VERSION=$(echo "$NPM_INFO" | jq -r '.') # strip quotes
+  LAST_VERSION=$(echo "$NPM_INFO_RAW" | jq -r '.')
+  echo "📌 Last published version: $LAST_VERSION"
 fi
 
-# Check if current version is pre-release (e.g. alpha / beta / rc)
+echo "🧪 Determining release type..."
+
 CURRENT_IS_PRERELEASE=false
-if [[ "$VERSION" =~ -([a-zA-Z]+) ]]; then
+CURRENT_TAG="latest"
+
+if [[ "$VERSION" =~ -([A-Za-z0-9]+) ]]; then
   CURRENT_IS_PRERELEASE=true
-  CURRENT_TAG="${BASH_REMATCH[1]}"
+  CURRENT_TAG="${BASH_REMATCH[1]}"  # alpha/beta/rc
 fi
 
-# Check if last version is a stable release
 LAST_IS_STABLE_RELEASE=true
-if [[ -z "$LAST_VERSION" || "$LAST_VERSION" =~ -([a-zA-Z]+) ]]; then
+if [[ -z "$LAST_VERSION" || "$LAST_VERSION" =~ -([A-Za-z0-9]+) ]]; then
   LAST_IS_STABLE_RELEASE=false
 fi
 
-# Use a corresponding alpha/beta tag if there already is a stable release and we're publishing a prerelease.
-if $CURRENT_IS_PRERELEASE && $LAST_IS_STABLE_RELEASE; then
+# Decide npm publish tag
+if [[ "$CURRENT_IS_PRERELEASE" == true && "$LAST_IS_STABLE_RELEASE" == true ]]; then
   TAG="$CURRENT_TAG"
 else
   TAG="latest"
 fi
 
-# Publish with the appropriate tag
+echo "🏷️ Publish tag: $TAG"
+
+# Prevent double-publishing same version
+if [[ -n "$LAST_VERSION" && "$LAST_VERSION" == "$VERSION" ]]; then
+  echo "⚠️ Version $VERSION already exists on npm. Skipping publish."
+  exit 0
+fi
+
+echo "🚀 Publishing..."
 pnpm publish --no-git-checks --tag "$TAG"
+
+echo "✅ Publish complete!"
