@@ -1,6 +1,6 @@
 {
   "name": "khulnasoft-api",
-  "version": "0.0.3",
+  "version": "1.0.0",
   "description": "The official TypeScript library for the Khulnasoft API API",
   "author": "Khulnasoft API <>",
   "types": "dist/index.d.ts",

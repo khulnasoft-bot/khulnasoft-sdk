@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 (2025-12-03)
+
+Full Changelog: [v0.0.3...v1.0.0](https://github.com/khulnasoft/khulnasoft-api/compare/v0.0.3...v1.0.0)
+
+### Chores
+
+* update SDK settings ([191a20b](https://github.com/khulnasoft/khulnasoft-api/commit/191a20bdf55b5349598ea494dfa81192ed33735a))
+
 ## 0.0.3 (2025-12-03)
 
 Full Changelog: [v0.0.2...v0.0.3](https://github.com/khulnasoft/khulnasoft-api/compare/v0.0.2...v0.0.3)
