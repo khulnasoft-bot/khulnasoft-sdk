@@ -18,28 +18,27 @@ import * as Uploads from './core/uploads';
 import * as API from './resources/index';
 import { APIPromise } from './core/api-promise';
 import {
-  Category,
   Pet,
   PetCreateParams,
   PetFindByStatusParams,
   PetFindByStatusResponse,
   PetFindByTagsParams,
   PetFindByTagsResponse,
-  PetUpdateByIDParams,
+  PetResource,
   PetUpdateParams,
+  PetUpdateWithFormParams,
   PetUploadImageParams,
   PetUploadImageResponse,
-  Pets,
-} from './resources/pets';
+} from './resources/pet';
 import {
   User,
   UserCreateParams,
   UserCreateWithListParams,
   UserLoginParams,
   UserLoginResponse,
+  UserResource,
   UserUpdateParams,
-  Users,
-} from './resources/users';
+} from './resources/user';
 import { Store, StoreListInventoryResponse } from './resources/store/store';
 import { type Fetch } from './internal/builtin-types';
 import { HeadersLike, NullableHeaders, buildHeaders } from './internal/headers';
@@ -56,7 +55,7 @@ import { isEmptyObj } from './internal/utils/values';
 
 export interface ClientOptions {
   /**
-   * Defaults to process.env['PETSTORE_API_KEY'].
+   * Defaults to process.env['KHULNASOFT_API_API_KEY'].
    */
   apiKey?: string | undefined;
 
@@ -150,7 +149,7 @@ export class KhulnasoftAPI {
   /**
    * API Client for interfacing with the Khulnasoft API API.
    *
-   * @param {string | undefined} [opts.apiKey=process.env['PETSTORE_API_KEY'] ?? undefined]
+   * @param {string | undefined} [opts.apiKey=process.env['KHULNASOFT_API_API_KEY'] ?? undefined]
    * @param {string} [opts.baseURL=process.env['KHULNASOFT_API_BASE_URL'] ?? https://petstore3.swagger.io/api/v3] - Override the default base URL for the API.
    * @param {number} [opts.timeout=1 minute] - The maximum amount of time (in milliseconds) the client will wait for a response before timing out.
    * @param {MergedRequestInit} [opts.fetchOptions] - Additional `RequestInit` options to be passed to `fetch` calls.
@@ -161,12 +160,12 @@ export class KhulnasoftAPI {
    */
   constructor({
     baseURL = readEnv('KHULNASOFT_API_BASE_URL'),
-    apiKey = readEnv('PETSTORE_API_KEY'),
+    apiKey = readEnv('KHULNASOFT_API_API_KEY'),
     ...opts
   }: ClientOptions = {}) {
     if (apiKey === undefined) {
       throw new Errors.KhulnasoftAPIError(
-        "The PETSTORE_API_KEY environment variable is missing or empty; either provide it, or instantiate the KhulnasoftAPI client with an apiKey option, like new KhulnasoftAPI({ apiKey: 'My API Key' }).",
+        "The KHULNASOFT_API_API_KEY environment variable is missing or empty; either provide it, or instantiate the KhulnasoftAPI client with an apiKey option, like new KhulnasoftAPI({ apiKey: 'My API Key' }).",
       );
     }
 
@@ -722,21 +721,20 @@ export class KhulnasoftAPI {
 
   static toFile = Uploads.toFile;
 
-  pets: API.Pets = new API.Pets(this);
+  pet: API.PetResource = new API.PetResource(this);
   store: API.Store = new API.Store(this);
-  users: API.Users = new API.Users(this);
+  user: API.UserResource = new API.UserResource(this);
 }
 
-KhulnasoftAPI.Pets = Pets;
+KhulnasoftAPI.PetResource = PetResource;
 KhulnasoftAPI.Store = Store;
-KhulnasoftAPI.Users = Users;
+KhulnasoftAPI.UserResource = UserResource;
 
 export declare namespace KhulnasoftAPI {
   export type RequestOptions = Opts.RequestOptions;
 
   export {
-    Pets as Pets,
-    type Category as Category,
+    PetResource as PetResource,
     type Pet as Pet,
     type PetFindByStatusResponse as PetFindByStatusResponse,
     type PetFindByTagsResponse as PetFindByTagsResponse,
@@ -745,14 +743,14 @@ export declare namespace KhulnasoftAPI {
     type PetUpdateParams as PetUpdateParams,
     type PetFindByStatusParams as PetFindByStatusParams,
     type PetFindByTagsParams as PetFindByTagsParams,
-    type PetUpdateByIDParams as PetUpdateByIDParams,
+    type PetUpdateWithFormParams as PetUpdateWithFormParams,
     type PetUploadImageParams as PetUploadImageParams,
   };
 
   export { Store as Store, type StoreListInventoryResponse as StoreListInventoryResponse };
 
   export {
-    Users as Users,
+    UserResource as UserResource,
     type User as User,
     type UserLoginResponse as UserLoginResponse,
     type UserCreateParams as UserCreateParams,
@@ -760,6 +758,4 @@ export declare namespace KhulnasoftAPI {
     type UserCreateWithListParams as UserCreateWithListParams,
     type UserLoginParams as UserLoginParams,
   };
-
-  export type Order = API.Order;
 }
