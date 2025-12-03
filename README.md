@@ -11,8 +11,11 @@ It is generated with [Stainless](https://www.stainless.com/).
 ## Installation
 
 ```sh
-npm install khulnasoft-api
+npm install git+ssh://git@github.com:khulnasoft/khulnasoft-api.git
 ```
+
+> [!NOTE]
+> Once this package is [published to npm](https://www.stainless.com/docs/guides/publish), this will become: `npm install khulnasoft-api`
 
 ## Usage
 
@@ -23,12 +26,12 @@ The full API of this library can be found in [api.md](api.md).
 import KhulnasoftAPI from 'khulnasoft-api';
 
 const client = new KhulnasoftAPI({
-  apiKey: process.env['PETSTORE_API_KEY'], // This is the default and can be omitted
+  apiKey: process.env['KHULNASOFT_API_API_KEY'], // This is the default and can be omitted
 });
 
-const order = await client.store.orders.create({ petId: 1, quantity: 1, status: 'placed' });
+const pet = await client.pet.update({ name: 'doggie', photoUrls: ['string'] });
 
-console.log(order.id);
+console.log(pet.id);
 ```
 
 ### Request & Response types
@@ -40,10 +43,11 @@ This library includes TypeScript definitions for all request params and response
 import KhulnasoftAPI from 'khulnasoft-api';
 
 const client = new KhulnasoftAPI({
-  apiKey: process.env['PETSTORE_API_KEY'], // This is the default and can be omitted
+  apiKey: process.env['KHULNASOFT_API_API_KEY'], // This is the default and can be omitted
 });
 
-const response: KhulnasoftAPI.StoreListInventoryResponse = await client.store.listInventory();
+const params: KhulnasoftAPI.PetUpdateParams = { name: 'doggie', photoUrls: ['string'] };
+const pet: KhulnasoftAPI.Pet = await client.pet.update(params);
 ```
 
 Documentation for each method, request param, and response field are available in docstrings and will appear on hover in most modern editors.
@@ -56,7 +60,7 @@ a subclass of `APIError` will be thrown:
 
 <!-- prettier-ignore -->
 ```ts
-const response = await client.store.listInventory().catch(async (err) => {
+const pet = await client.pet.update({ name: 'doggie', photoUrls: ['string'] }).catch(async (err) => {
   if (err instanceof KhulnasoftAPI.APIError) {
     console.log(err.status); // 400
     console.log(err.name); // BadRequestError
@@ -96,7 +100,7 @@ const client = new KhulnasoftAPI({
 });
 
 // Or, configure per-request:
-await client.store.listInventory({
+await client.pet.update({ name: 'doggie', photoUrls: ['string'] }, {
   maxRetries: 5,
 });
 ```
@@ -113,7 +117,7 @@ const client = new KhulnasoftAPI({
 });
 
 // Override per-request:
-await client.store.listInventory({
+await client.pet.update({ name: 'doggie', photoUrls: ['string'] }, {
   timeout: 5 * 1000,
 });
 ```
@@ -136,13 +140,15 @@ Unlike `.asResponse()` this method consumes the body, returning once it is parse
 ```ts
 const client = new KhulnasoftAPI();
 
-const response = await client.store.listInventory().asResponse();
+const response = await client.pet.update({ name: 'doggie', photoUrls: ['string'] }).asResponse();
 console.log(response.headers.get('X-My-Header'));
 console.log(response.statusText); // access the underlying Response object
 
-const { data: response, response: raw } = await client.store.listInventory().withResponse();
+const { data: pet, response: raw } = await client.pet
+  .update({ name: 'doggie', photoUrls: ['string'] })
+  .withResponse();
 console.log(raw.headers.get('X-My-Header'));
-console.log(response);
+console.log(pet.id);
 ```
 
 ### Logging
@@ -222,7 +228,7 @@ parameter. This library doesn't validate at runtime that the request matches the
 send will be sent as-is.
 
 ```ts
-client.store.orders.create({
+client.pet.update({
   // ...
   // @ts-expect-error baz is not yet public
   baz: 'undocumented option',
